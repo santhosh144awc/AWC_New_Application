@@ -1,6 +1,6 @@
 import React, { useState, useId } from 'react';
 import { calculateSIP, type SIPResult } from '../../domain/finance/sip';
-import { formatINR, formatIndianCompact, formatPercentage } from '../../lib/formatters';
+import { formatINR, formatIndianCompact, formatIndianWords, formatPercentage } from '../../lib/formatters';
 
 interface FormInputs {
   monthlyInvestment: string;
@@ -24,7 +24,7 @@ const SAMPLE_INPUTS: FormInputs = {
 };
 
 export default function SipCalculatorIsland(): React.JSX.Element {
-  const [inputs, setInputs] = useState<FormInputs>(EMPTY_INPUTS);
+  const [inputs, setInputs] = useState<FormInputs>(SAMPLE_INPUTS);
   const [showSchedule, setShowSchedule] = useState<boolean>(false);
   const baseId = useId();
 
@@ -47,7 +47,7 @@ export default function SipCalculatorIsland(): React.JSX.Element {
 
   // Defensible Consumer Validation Bounds
   const isAmountValid = amountTrimmed !== '' && Number.isFinite(amountNum) && amountNum >= 500 && amountNum <= 1000000;
-  const isReturnValid = returnTrimmed !== '' && Number.isFinite(returnNum) && returnNum >= 0 && returnNum <= 50;
+  const isReturnValid = returnTrimmed !== '' && Number.isFinite(returnNum) && returnNum >= 1 && returnNum <= 20;
   const isYearsValid = yearsTrimmed !== '' && Number.isFinite(yearsNum) && Number.isInteger(yearsNum) && yearsNum >= 1 && yearsNum <= 40;
   const isStepUpValid = stepUpTrimmed === '' || (Number.isFinite(stepUpNum) && stepUpNum >= 0 && stepUpNum <= 50);
 
@@ -110,7 +110,7 @@ export default function SipCalculatorIsland(): React.JSX.Element {
 
   // Slider bounded values (for synchronized visual representation)
   const sliderAmountValue = Number.isFinite(amountNum) ? Math.min(1000000, Math.max(500, amountNum)) : 500;
-  const sliderReturnValue = Number.isFinite(returnNum) ? Math.min(50, Math.max(0, returnNum)) : 0;
+  const sliderReturnValue = Number.isFinite(returnNum) ? Math.min(20, Math.max(1, returnNum)) : 1;
   const sliderYearsValue = Number.isFinite(yearsNum) && Number.isInteger(yearsNum) ? Math.min(40, Math.max(1, yearsNum)) : 1;
   const sliderStepUpValue = Number.isFinite(stepUpNum) ? Math.min(50, Math.max(0, stepUpNum)) : 0;
 
@@ -229,6 +229,11 @@ export default function SipCalculatorIsland(): React.JSX.Element {
                   />
                 </div>
               </div>
+              {amountTrimmed !== '' && Number.isFinite(amountNum) && amountNum > 0 && (
+                <div className="amount-in-words" id={`${baseId}-amount-words`}>
+                  {formatIndianWords(amountNum)}
+                </div>
+              )}
               <input
                 type="range"
                 id={`${baseId}-amount-slider`}
@@ -263,8 +268,8 @@ export default function SipCalculatorIsland(): React.JSX.Element {
                     id={`${baseId}-return-num`}
                     value={inputs.annualReturnPercent}
                     placeholder="0"
-                    min={0}
-                    max={50}
+                    min={1}
+                    max={20}
                     step={0.5}
                     onChange={(e) => setInputs({ ...inputs, annualReturnPercent: e.target.value })}
                     className={`num-input ${returnTrimmed !== '' && !isReturnValid ? 'input-error' : ''}`}
@@ -277,20 +282,20 @@ export default function SipCalculatorIsland(): React.JSX.Element {
                 type="range"
                 id={`${baseId}-return-slider`}
                 value={sliderReturnValue}
-                min={0}
-                max={50}
+                min={1}
+                max={20}
                 step={0.5}
                 onChange={(e) => setInputs({ ...inputs, annualReturnPercent: e.target.value })}
                 className="range-slider"
                 aria-label="Assumed Annual Return Rate Slider"
               />
               <div className="range-ends slider-ticks">
-                <span>0%</span>
-                <span>50%</span>
+                <span>1%</span>
+                <span>20%</span>
               </div>
               {returnTrimmed !== '' && !isReturnValid && (
                 <span id={`${baseId}-return-help`} className="field-error" role="alert">
-                  Enter an effective annual return between 0% and 50%.
+                  Enter an effective annual return between 1% and 20%.
                 </span>
               )}
             </div>
@@ -422,9 +427,6 @@ export default function SipCalculatorIsland(): React.JSX.Element {
                 <div className="result-number result-hero-value" id="sip-future-value">
                   {formatINR(result.futureValue)}
                 </div>
-                <div className="result-compact result-hero-compact">
-                  approx. {formatIndianCompact(result.futureValue)}
-                </div>
                 <p className="result-explainer">
                   The estimate combines your contributions with hypothetical growth under the return assumption you selected.
                 </p>
@@ -437,7 +439,6 @@ export default function SipCalculatorIsland(): React.JSX.Element {
                   <b className="metric-value" id="sip-total-invested">
                     {formatINR(result.totalInvested)}
                   </b>
-                  <span className="metric-sub">{formatIndianCompact(result.totalInvested)} invested</span>
                 </div>
 
                 <div className="metric metric-box highlight-gain">
@@ -445,7 +446,6 @@ export default function SipCalculatorIsland(): React.JSX.Element {
                   <b className="metric-value" id="sip-total-gain">
                     {formatINR(result.totalGain)}
                   </b>
-                  <span className="metric-sub">{formatIndianCompact(result.totalGain)} compounding</span>
                 </div>
               </div>
 
@@ -957,6 +957,15 @@ export default function SipCalculatorIsland(): React.JSX.Element {
           color: #DC2626;
         }
 
+        .amount-in-words {
+          font-size: 11.5px;
+          font-weight: 700;
+          color: var(--color-text-brand);
+          text-align: right;
+          margin: -4px 2px 6px;
+          line-height: 1.35;
+        }
+
         .range-slider {
           width: 100%;
           height: 6px;
@@ -1095,21 +1104,22 @@ export default function SipCalculatorIsland(): React.JSX.Element {
         }
 
         .metric-label {
-          font-size: 10px;
+          font-size: 11px;
           text-transform: uppercase;
           letter-spacing: 0.08em;
           color: #BDCEC9;
           font-weight: 800;
-          margin-bottom: 4px;
+          margin-bottom: 6px;
         }
 
         .metric-value {
-          font-size: 18px;
+          font-size: clamp(21px, 2.5vw, 25px);
           font-weight: 900;
           color: #ffffff;
           letter-spacing: -0.02em;
           font-variant-numeric: tabular-nums;
-          margin-bottom: 2px;
+          line-height: 1.15;
+          margin-bottom: 0;
         }
 
         .highlight-gain .metric-value {
