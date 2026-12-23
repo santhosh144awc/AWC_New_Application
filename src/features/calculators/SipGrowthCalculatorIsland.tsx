@@ -652,9 +652,11 @@ export default function SipGrowthCalculatorIsland(): React.JSX.Element {
                     </div>
 
                     <span id="growth-stepup-help" className="field-helper-text">
-                      {stepUpNum > 0
-                        ? `First increase applies in Year 2. Increases stop after Year ${stepUpDurationNum}.`
-                        : 'Fixed contributions throughout the SIP duration.'}
+                      {stepUpNum <= 0
+                        ? 'Fixed contributions throughout the SIP duration.'
+                        : stepUpDurationNum <= 1
+                        ? 'Step-Up Limit is 1 year, so no annual increase is applied (increases start from Year 2).'
+                        : `First increase applies in Year 2. Increases stop after Year ${stepUpDurationNum}.`}
                     </span>
                     {!isStepUpDurationValid && (
                       <span className="inline-error" role="alert">
@@ -950,7 +952,7 @@ export default function SipGrowthCalculatorIsland(): React.JSX.Element {
                 </div>
 
                 {/* Step-Up Scenario Comparison Card */}
-                {stepUpNum > 0 && baselineResult && (
+                {stepUpNum > 0 && stepUpDurationNum > 1 && sipYearsNum > 1 && baselineResult && (
                   <div className="scenario-comparison-card">
                     <div className="comparison-header">
                       <span className="comparison-tag">Step-Up Advantage</span>
