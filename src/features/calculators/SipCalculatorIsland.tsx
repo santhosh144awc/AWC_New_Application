@@ -1628,6 +1628,11 @@ export default function SipCalculatorIsland(): React.JSX.Element {
           font-weight: 800;
         }
 
+        .schedule-table td.text-gain {
+          color: #047857;
+          font-weight: 700;
+        }
+
         .font-bold {
           font-weight: 800;
         }
