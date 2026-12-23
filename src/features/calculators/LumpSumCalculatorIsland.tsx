@@ -860,7 +860,7 @@ export default function LumpSumCalculatorIsland(): React.JSX.Element {
           font-weight: 800;
           font-size: 15px;
           color: var(--awc-navy);
-          width: 110px;
+          width: 142px;
           padding: 2px 4px;
         }
 
@@ -1002,7 +1002,7 @@ export default function LumpSumCalculatorIsland(): React.JSX.Element {
         /* Metric Grid */
         .metric-grid {
           display: grid;
-          grid-template-columns: repeat(2, 1fr);
+          grid-template-columns: repeat(2, minmax(0, 1fr));
           gap: 12px;
           position: relative;
           z-index: 1;
@@ -1016,6 +1016,7 @@ export default function LumpSumCalculatorIsland(): React.JSX.Element {
           padding: 14px;
           display: flex;
           flex-direction: column;
+          min-width: 0;
         }
 
         .metric-label {
@@ -1028,13 +1029,14 @@ export default function LumpSumCalculatorIsland(): React.JSX.Element {
         }
 
         .metric-value {
-          font-size: clamp(20px, 2.3vw, 24px);
+          font-size: clamp(16px, 1.7vw, 22px);
           font-weight: 900;
           color: #ffffff;
-          letter-spacing: -0.02em;
+          letter-spacing: -0.03em;
           font-variant-numeric: tabular-nums;
-          line-height: 1.15;
+          line-height: 1.2;
           margin-bottom: 0;
+          overflow-wrap: anywhere;
         }
 
         .highlight-gain .metric-value {
