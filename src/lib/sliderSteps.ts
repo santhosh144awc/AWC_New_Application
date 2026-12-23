@@ -18,6 +18,13 @@ export const SIP_GROWTH_AMOUNT_STEPS: readonly number[] = [
   ...SIP_AMOUNT_STEPS,
 ];
 
+export const LUMPSUM_AMOUNT_STEPS: readonly number[] = [
+  5000, 10000, 15000, 20000, 25000, 30000, 50000,
+  100000, 150000, 200000, 250000, 300000, 350000, 400000, 500000,
+  1000000, 1500000, 2000000, 2500000, 5000000,
+  10000000, 20000000, 30000000, 50000000, 75000000, 100000000,
+];
+
 /**
  * Maps an arbitrary numeric value to the nearest index in a sorted `steps` array.
  */
