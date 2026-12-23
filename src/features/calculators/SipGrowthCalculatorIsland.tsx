@@ -972,6 +972,10 @@ export default function SipGrowthCalculatorIsland(): React.JSX.Element {
                     </div>
                   </div>
                 )}
+
+                <p className="result-foot">
+                  This simulation models hypothetical compounding and excludes taxes, inflation, exit loads, and fund expense ratios. Actual market returns are never fixed or guaranteed.
+                </p>
               </>
             ) : (
               <div className="unavailable-card">
@@ -1694,6 +1698,31 @@ export default function SipGrowthCalculatorIsland(): React.JSX.Element {
           border-radius: 24px;
           padding: 28px;
           box-shadow: 0 16px 40px rgba(23,48,71,.22);
+          position: relative;
+          overflow: hidden;
+        }
+
+        .result-card::after {
+          content: "";
+          position: absolute;
+          right: -95px;
+          bottom: -110px;
+          width: 250px;
+          height: 250px;
+          border-radius: 50%;
+          border: 32px solid rgba(242, 198, 93, 0.12);
+          pointer-events: none;
+        }
+
+        .result-foot {
+          position: relative;
+          z-index: 1;
+          font-size: 10px;
+          color: #A7BEB8;
+          line-height: 1.6;
+          padding-top: 14px;
+          border-top: 1px solid rgba(255, 255, 255, 0.12);
+          margin: 4px 0 0;
         }
 
         .result-header {

@@ -456,6 +456,17 @@ export default function SipCalculatorIsland(): React.JSX.Element {
                 </div>
               </div>
 
+              {/* Value vs Total Multiplier Banner */}
+              <div className="multiplier-banner">
+                <div className="multiplier-left">
+                  <span className="multiplier-badge">Your Money Grows</span>
+                  <span className="multiplier-sub">Final value vs total invested</span>
+                </div>
+                <div className="multiplier-value" id="sip-multiplier">
+                  {(result.futureValue / Math.max(1, result.totalInvested)).toFixed(2)}x
+                </div>
+              </div>
+
               {/* Visual Proportion Bar */}
               <div className="distribution-wrapper" aria-label="Ratio of invested capital to estimated growth">
                 <div className="distribution-bar">
@@ -1136,6 +1147,50 @@ export default function SipCalculatorIsland(): React.JSX.Element {
         .metric-sub {
           font-size: 10px;
           color: #A3BFB8;
+        }
+
+        /* Value vs Total Multiplier Banner */
+        .multiplier-banner {
+          position: relative;
+          z-index: 1;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          background: rgba(255, 255, 255, 0.05);
+          border: 1px dashed rgba(255, 255, 255, 0.18);
+          border-radius: 12px;
+          padding: 10px 14px;
+          margin-bottom: 18px;
+        }
+
+        .multiplier-left {
+          display: flex;
+          flex-direction: column;
+          gap: 2px;
+        }
+
+        .multiplier-badge {
+          font-size: 10px;
+          font-weight: 800;
+          text-transform: uppercase;
+          letter-spacing: 0.06em;
+          color: var(--awc-mint);
+        }
+
+        .multiplier-sub {
+          font-size: 10.5px;
+          color: #A7BEB8;
+        }
+
+        .multiplier-value {
+          font-size: 22px;
+          font-weight: 900;
+          color: #ffffff;
+          font-variant-numeric: tabular-nums;
+          background: rgba(22, 135, 126, 0.25);
+          border: 1px solid rgba(22, 135, 126, 0.45);
+          border-radius: 8px;
+          padding: 4px 10px;
         }
 
         /* Distribution Proportion Bar */
