@@ -25,6 +25,20 @@ export const LUMPSUM_AMOUNT_STEPS: readonly number[] = [
   10000000, 20000000, 30000000, 50000000, 75000000, 100000000,
 ];
 
+export const SWP_CORPUS_STEPS: readonly number[] = [
+  10000, 25000, 50000,
+  100000, 200000, 300000, 500000,
+  1000000, 1500000, 2000000, 2500000, 3000000, 5000000, 7500000,
+  10000000, 15000000, 20000000, 30000000, 50000000, 75000000, 100000000,
+];
+
+export const SWP_WITHDRAWAL_STEPS: readonly number[] = [
+  500, 1000, 2000, 3000, 5000,
+  10000, 15000, 20000, 25000, 30000, 40000, 50000,
+  60000, 75000, 100000,
+  150000, 200000, 300000, 500000, 750000, 1000000,
+];
+
 /**
  * Maps an arbitrary numeric value to the nearest index in a sorted `steps` array.
  */

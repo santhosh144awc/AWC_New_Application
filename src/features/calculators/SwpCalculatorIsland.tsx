@@ -5,7 +5,13 @@ import {
   type SWPResult,
   type SWPLumpSumWithdrawal
 } from '../../domain/finance/swp';
-import { formatINR, formatIndianCompact } from '../../lib/formatters';
+import { formatINR, formatIndianCompact, formatIndianWords } from '../../lib/formatters';
+import {
+  SWP_CORPUS_STEPS,
+  SWP_WITHDRAWAL_STEPS,
+  valueToStepIndex,
+  stepIndexToValue,
+} from '../../lib/sliderSteps';
 
 interface FormState {
   initialCorpus: string;
@@ -91,17 +97,17 @@ export default function SwpCalculatorIsland(): React.JSX.Element {
   const initialCorpusNum = Number(form.initialCorpus) || 1;
   const initialWithdrawalRatePercent = isValid ? Math.round((initialAnnualWithdrawal / initialCorpusNum) * 1000) / 10 : 0;
 
-  const sliderCorpus = Number.isFinite(Number(form.initialCorpus)) && form.initialCorpus.trim() !== ''
-    ? Math.min(50000000, Math.max(500000, Number(form.initialCorpus)))
-    : 500000;
-  const sliderMonthly = Number.isFinite(Number(form.monthlySWP)) && form.monthlySWP.trim() !== ''
-    ? Math.min(200000, Math.max(5000, Number(form.monthlySWP)))
-    : 5000;
+  const sliderCorpusIndex = Number.isFinite(Number(form.initialCorpus)) && form.initialCorpus.trim() !== ''
+    ? valueToStepIndex(Number(form.initialCorpus), SWP_CORPUS_STEPS)
+    : 0;
+  const sliderMonthlyIndex = Number.isFinite(Number(form.monthlySWP)) && form.monthlySWP.trim() !== ''
+    ? valueToStepIndex(Number(form.monthlySWP), SWP_WITHDRAWAL_STEPS)
+    : 0;
   const sliderReturn = Number.isFinite(Number(form.annualReturnRate)) && form.annualReturnRate.trim() !== ''
-    ? Math.min(16, Math.max(4, Number(form.annualReturnRate)))
-    : 4;
+    ? Math.min(20, Math.max(1, Number(form.annualReturnRate)))
+    : 1;
   const sliderStepUp = Number.isFinite(Number(form.stepUpRate)) && form.stepUpRate.trim() !== ''
-    ? Math.min(12, Math.max(0, Number(form.stepUpRate)))
+    ? Math.min(20, Math.max(0, Number(form.stepUpRate)))
     : 0;
 
   return (
@@ -149,28 +155,39 @@ export default function SwpCalculatorIsland(): React.JSX.Element {
                     id={`${baseId}-corpus`}
                     type="number"
                     placeholder="0"
-                    min="500000"
-                    max="500000000"
-                    step="100000"
+                    min="10000"
+                    max="100000000"
+                    step="10000"
                     value={form.initialCorpus}
                     onChange={(e) => handleInputChange('initialCorpus', e.target.value)}
                     className="num-input"
                   />
                 </div>
               </div>
+              {form.initialCorpus.trim() !== '' && Number(form.initialCorpus) > 0 && (
+                <div className="amount-in-words" id={`${baseId}-corpus-words`}>
+                  {formatIndianWords(Number(form.initialCorpus))}
+                </div>
+              )}
               <input
                 type="range"
-                min="500000"
-                max="50000000"
-                step="500000"
-                value={sliderCorpus}
-                onChange={(e) => handleInputChange('initialCorpus', e.target.value)}
+                min={0}
+                max={SWP_CORPUS_STEPS.length - 1}
+                step={1}
+                value={sliderCorpusIndex}
+                onChange={(e) =>
+                  handleInputChange(
+                    'initialCorpus',
+                    String(stepIndexToValue(Number(e.target.value), SWP_CORPUS_STEPS))
+                  )
+                }
                 className="range-slider"
                 aria-label="Initial corpus slider"
+                aria-valuetext={formatINR(stepIndexToValue(sliderCorpusIndex, SWP_CORPUS_STEPS))}
               />
               <div className="range-ends slider-ticks">
-                <span>₹5 Lakh</span>
-                <span>₹5 Crore</span>
+                <span>₹10,000</span>
+                <span>₹10 Crore</span>
               </div>
             </div>
 
@@ -193,28 +210,39 @@ export default function SwpCalculatorIsland(): React.JSX.Element {
                     id={`${baseId}-monthly`}
                     type="number"
                     placeholder="0"
-                    min="5000"
+                    min="500"
                     max="2000000"
-                    step="5000"
+                    step="500"
                     value={form.monthlySWP}
                     onChange={(e) => handleInputChange('monthlySWP', e.target.value)}
                     className="num-input"
                   />
                 </div>
               </div>
+              {form.monthlySWP.trim() !== '' && Number(form.monthlySWP) > 0 && (
+                <div className="amount-in-words" id={`${baseId}-monthly-words`}>
+                  {formatIndianWords(Number(form.monthlySWP))}
+                </div>
+              )}
               <input
                 type="range"
-                min="5000"
-                max="200000"
-                step="5000"
-                value={sliderMonthly}
-                onChange={(e) => handleInputChange('monthlySWP', e.target.value)}
+                min={0}
+                max={SWP_WITHDRAWAL_STEPS.length - 1}
+                step={1}
+                value={sliderMonthlyIndex}
+                onChange={(e) =>
+                  handleInputChange(
+                    'monthlySWP',
+                    String(stepIndexToValue(Number(e.target.value), SWP_WITHDRAWAL_STEPS))
+                  )
+                }
                 className="range-slider"
                 aria-label="Monthly withdrawal slider"
+                aria-valuetext={formatINR(stepIndexToValue(sliderMonthlyIndex, SWP_WITHDRAWAL_STEPS))}
               />
               <div className="range-ends slider-ticks">
-                <span>₹5,000/mo</span>
-                <span>₹2,00,000/mo</span>
+                <span>₹500/mo</span>
+                <span>₹10,00,000/mo</span>
               </div>
             </div>
 
@@ -229,8 +257,8 @@ export default function SwpCalculatorIsland(): React.JSX.Element {
                     id={`${baseId}-ret`}
                     type="number"
                     placeholder="0"
-                    min="0"
-                    max="25"
+                    min="1"
+                    max="20"
                     step="0.5"
                     value={form.annualReturnRate}
                     onChange={(e) => handleInputChange('annualReturnRate', e.target.value)}
@@ -241,8 +269,8 @@ export default function SwpCalculatorIsland(): React.JSX.Element {
               </div>
               <input
                 type="range"
-                min="4"
-                max="16"
+                min="1"
+                max="20"
                 step="0.5"
                 value={sliderReturn}
                 onChange={(e) => handleInputChange('annualReturnRate', e.target.value)}
@@ -250,8 +278,8 @@ export default function SwpCalculatorIsland(): React.JSX.Element {
                 aria-label="Expected annual return slider"
               />
               <div className="range-ends slider-ticks">
-                <span>4%</span>
-                <span>16%</span>
+                <span>1%</span>
+                <span>20%</span>
               </div>
             </div>
 
@@ -267,7 +295,7 @@ export default function SwpCalculatorIsland(): React.JSX.Element {
                     type="number"
                     placeholder="0"
                     min="0"
-                    max="15"
+                    max="20"
                     step="0.5"
                     value={form.stepUpRate}
                     onChange={(e) => handleInputChange('stepUpRate', e.target.value)}
@@ -279,7 +307,7 @@ export default function SwpCalculatorIsland(): React.JSX.Element {
               <input
                 type="range"
                 min="0"
-                max="12"
+                max="20"
                 step="0.5"
                 value={sliderStepUp}
                 onChange={(e) => handleInputChange('stepUpRate', e.target.value)}
@@ -288,7 +316,7 @@ export default function SwpCalculatorIsland(): React.JSX.Element {
               />
               <div className="range-ends slider-ticks">
                 <span>0% (Fixed SWP)</span>
-                <span>12%</span>
+                <span>20%</span>
               </div>
             </div>
           </form>
@@ -607,6 +635,15 @@ export default function SwpCalculatorIsland(): React.JSX.Element {
           font-weight: 600;
         }
 
+        .amount-in-words {
+          font-size: 11.5px;
+          font-weight: 700;
+          color: var(--color-text-brand);
+          text-align: right;
+          margin: -4px 2px 6px;
+          line-height: 1.35;
+        }
+
         .range-slider {
           width: 100%;
           height: 6px;
@@ -640,6 +677,18 @@ export default function SwpCalculatorIsland(): React.JSX.Element {
             position: sticky;
             top: 96px;
           }
+        }
+
+        .result-panel::after {
+          content: "";
+          position: absolute;
+          right: -95px;
+          bottom: -110px;
+          width: 250px;
+          height: 250px;
+          border-radius: 50%;
+          border: 32px solid rgba(242, 198, 93, 0.12);
+          pointer-events: none;
         }
 
         .result-hero-box {
@@ -727,6 +776,8 @@ export default function SwpCalculatorIsland(): React.JSX.Element {
         }
 
         .insight-card {
+          position: relative;
+          z-index: 1;
           background: rgba(255, 255, 255, 0.06);
           border: 1px solid rgba(255, 255, 255, 0.12);
           border-radius: 14px;
@@ -791,6 +842,8 @@ export default function SwpCalculatorIsland(): React.JSX.Element {
         }
 
         .result-foot {
+          position: relative;
+          z-index: 1;
           font-size: 10px;
           color: #A7BEB8;
           line-height: 1.6;
