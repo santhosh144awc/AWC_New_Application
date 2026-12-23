@@ -1,6 +1,7 @@
 import React, { useState, useId } from 'react';
 import { calculateSIP, type SIPResult } from '../../domain/finance/sip';
 import { formatINR, formatIndianCompact, formatIndianWords, formatPercentage } from '../../lib/formatters';
+import { SIP_AMOUNT_STEPS, valueToStepIndex, stepIndexToValue } from '../../lib/sliderSteps';
 
 interface FormInputs {
   monthlyInvestment: string;
@@ -109,7 +110,7 @@ export default function SipCalculatorIsland(): React.JSX.Element {
     : 0;
 
   // Slider bounded values (for synchronized visual representation)
-  const sliderAmountValue = Number.isFinite(amountNum) ? Math.min(1000000, Math.max(500, amountNum)) : 500;
+  const sliderAmountIndex = Number.isFinite(amountNum) ? valueToStepIndex(amountNum, SIP_AMOUNT_STEPS) : 0;
   const sliderReturnValue = Number.isFinite(returnNum) ? Math.min(20, Math.max(1, returnNum)) : 1;
   const sliderYearsValue = Number.isFinite(yearsNum) && Number.isInteger(yearsNum) ? Math.min(40, Math.max(1, yearsNum)) : 1;
   const sliderStepUpValue = Number.isFinite(stepUpNum) ? Math.min(50, Math.max(0, stepUpNum)) : 0;
@@ -237,13 +238,19 @@ export default function SipCalculatorIsland(): React.JSX.Element {
               <input
                 type="range"
                 id={`${baseId}-amount-slider`}
-                value={sliderAmountValue}
-                min={500}
-                max={1000000}
-                step={500}
-                onChange={(e) => setInputs({ ...inputs, monthlyInvestment: e.target.value })}
+                value={sliderAmountIndex}
+                min={0}
+                max={SIP_AMOUNT_STEPS.length - 1}
+                step={1}
+                onChange={(e) =>
+                  setInputs({
+                    ...inputs,
+                    monthlyInvestment: String(stepIndexToValue(Number(e.target.value), SIP_AMOUNT_STEPS)),
+                  })
+                }
                 className="range-slider"
                 aria-label="Monthly Investment Amount Slider"
+                aria-valuetext={formatINR(stepIndexToValue(sliderAmountIndex, SIP_AMOUNT_STEPS))}
               />
               <div className="range-ends slider-ticks">
                 <span>₹500</span>

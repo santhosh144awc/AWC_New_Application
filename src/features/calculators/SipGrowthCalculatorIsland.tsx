@@ -5,6 +5,7 @@ import {
   type SipGrowthLumpSumEntry,
 } from '../../domain/finance/sipGrowth';
 import { formatINR, formatIndianCompact, formatIndianWords, formatPercentage } from '../../lib/formatters';
+import { SIP_GROWTH_AMOUNT_STEPS, valueToStepIndex, stepIndexToValue } from '../../lib/sliderSteps';
 
 interface LumpSumUIItem {
   id: string;
@@ -279,8 +280,8 @@ export default function SipGrowthCalculatorIsland(): React.JSX.Element {
       : 0;
 
   // Sliders bounded values
-  const sliderMonthlyValue = Number.isFinite(monthlyNum)
-    ? Math.min(1000000, Math.max(0, monthlyNum))
+  const sliderMonthlyIndex = Number.isFinite(monthlyNum)
+    ? valueToStepIndex(monthlyNum, SIP_GROWTH_AMOUNT_STEPS)
     : 0;
   const sliderSipYearsValue =
     Number.isFinite(sipYearsNum) && Number.isInteger(sipYearsNum)
@@ -432,13 +433,19 @@ export default function SipGrowthCalculatorIsland(): React.JSX.Element {
               <input
                 type="range"
                 id="growth-monthly-slider"
-                value={sliderMonthlyValue}
+                value={sliderMonthlyIndex}
                 min={0}
-                max={1000000}
-                step={500}
-                onChange={(e) => handleInputChange('monthlySIP', e.target.value)}
+                max={SIP_GROWTH_AMOUNT_STEPS.length - 1}
+                step={1}
+                onChange={(e) =>
+                  handleInputChange(
+                    'monthlySIP',
+                    String(stepIndexToValue(Number(e.target.value), SIP_GROWTH_AMOUNT_STEPS))
+                  )
+                }
                 className="range-slider"
                 aria-label="Starting Monthly SIP Amount Slider"
+                aria-valuetext={formatINR(stepIndexToValue(sliderMonthlyIndex, SIP_GROWTH_AMOUNT_STEPS))}
               />
               <div className="slider-bounds">
                 <span>₹0 (Lump Sums Only)</span>
