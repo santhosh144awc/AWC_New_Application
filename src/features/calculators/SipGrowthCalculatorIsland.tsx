@@ -566,110 +566,160 @@ export default function SipGrowthCalculatorIsland(): React.JSX.Element {
 
               {showAdvanced && (
                 <div className="advanced-options-panel" id="advanced-options-container">
-                  <div className="advanced-intro">
-                    <h3 className="advanced-title">Multi-Stage Compounding Features</h3>
-                    <p className="advanced-sub">
-                      Model real-life salary increments, bonuses, and allowing your money to compound after contributions stop.
-                    </p>
-                  </div>
+                  {/* Segment 1: Annual Step-Up */}
+                  <div className="feature-segment-card">
+                    <div className="segment-header">
+                      <h3 className="advanced-title">1. Monthly SIP Step-Up</h3>
+                      <p className="advanced-sub">Increase your monthly SIP every year as your income grows.</p>
+                    </div>
 
-                  {/* 4. Annual Step-Up & Cap Duration Grid */}
-                  <div className="stepup-grid">
-                    {/* Step-Up % */}
-                    <div className="input-group">
-                      <div className="input-header-row">
-                        <label htmlFor="growth-stepup-num" className="field-label-sm">
-                          Annual Step-Up
-                        </label>
-                        <div className="unit-field-sm">
-                          <input
-                            type="number"
-                            id="growth-stepup-num"
-                            value={inputs.stepUpPercent}
-                            min={0}
-                            max={50}
-                            step={1}
-                            onChange={(e) => handleInputChange('stepUpPercent', e.target.value)}
-                            className={`number-input-sm ${!isStepUpValid ? 'input-error' : ''}`}
-                            aria-describedby="growth-stepup-help"
-                          />
-                          <span className="unit-suffix">%</span>
+                    <div className="stepup-grid">
+                      {/* Step-Up % */}
+                      <div className="input-group">
+                        <div className="input-header-row">
+                          <label htmlFor="growth-stepup-num" className="field-label-sm">
+                            Annual Step-Up
+                          </label>
+                          <div className="unit-field-sm">
+                            <input
+                              type="number"
+                              id="growth-stepup-num"
+                              value={inputs.stepUpPercent}
+                              min={0}
+                              max={50}
+                              step={1}
+                              onChange={(e) => handleInputChange('stepUpPercent', e.target.value)}
+                              className={`number-input-sm ${!isStepUpValid ? 'input-error' : ''}`}
+                              aria-describedby="growth-stepup-help"
+                            />
+                            <span className="unit-suffix">%</span>
+                          </div>
+                        </div>
+                        <input
+                          type="range"
+                          id="growth-stepup-slider"
+                          value={sliderStepUpValue}
+                          min={0}
+                          max={50}
+                          step={1}
+                          onChange={(e) => handleInputChange('stepUpPercent', e.target.value)}
+                          className="range-slider"
+                          aria-label="Annual Step-Up Percentage Slider"
+                        />
+                        <div className="slider-bounds">
+                          <span>0%</span>
+                          <span>50%</span>
                         </div>
                       </div>
-                      <input
-                        type="range"
-                        id="growth-stepup-slider"
-                        value={sliderStepUpValue}
-                        min={0}
-                        max={50}
-                        step={1}
-                        onChange={(e) => handleInputChange('stepUpPercent', e.target.value)}
-                        className="range-slider"
-                        aria-label="Annual Step-Up Percentage Slider"
-                      />
-                      <div className="slider-bounds">
-                        <span>0%</span>
-                        <span>50%</span>
+
+                      {/* Step-Up Cap Duration */}
+                      <div className="input-group">
+                        <div className="input-header-row">
+                          <label htmlFor="growth-stepupdur-num" className="field-label-sm">
+                            Step-Up Limit
+                          </label>
+                          <div className="unit-field-sm">
+                            <input
+                              type="number"
+                              id="growth-stepupdur-num"
+                              value={inputs.stepUpDurationYears}
+                              min={1}
+                              max={maxStepUpDuration}
+                              step={1}
+                              onChange={(e) => handleInputChange('stepUpDurationYears', e.target.value)}
+                              className={`number-input-sm ${!isStepUpDurationValid ? 'input-error' : ''}`}
+                              aria-describedby="growth-stepup-help"
+                            />
+                            <span className="unit-suffix">Yrs</span>
+                          </div>
+                        </div>
+                        <input
+                          type="range"
+                          id="growth-stepupdur-slider"
+                          value={sliderStepUpDurationValue}
+                          min={1}
+                          max={maxStepUpDuration}
+                          step={1}
+                          onChange={(e) => handleInputChange('stepUpDurationYears', e.target.value)}
+                          className="range-slider"
+                          aria-label="Step-Up Cap Duration Slider"
+                        />
+                        <div className="slider-bounds">
+                          <span>1 Year</span>
+                          <span>{maxStepUpDuration} Yrs</span>
+                        </div>
                       </div>
                     </div>
 
-                    {/* Step-Up Cap Duration */}
-                    <div className="input-group">
+                    <span id="growth-stepup-help" className="field-helper-text">
+                      {stepUpNum > 0
+                        ? `First increase applies in Year 2. Increases stop after Year ${stepUpDurationNum}.`
+                        : 'Fixed contributions throughout the SIP duration.'}
+                    </span>
+                    {!isStepUpDurationValid && (
+                      <span className="inline-error" role="alert">
+                        Step-up cap duration cannot exceed SIP duration ({sipYearsNum} yrs).
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Segment 2: Post-SIP Holding Period */}
+                  <div className="feature-segment-card">
+                    <div className="input-group" style={{ marginBottom: 0 }}>
                       <div className="input-header-row">
-                        <label htmlFor="growth-stepupdur-num" className="field-label-sm">
-                          Step-Up Limit
-                        </label>
+                        <div>
+                          <label htmlFor="growth-postsip-num" className="field-label-sm">
+                            2. Post-SIP Holding Period
+                          </label>
+                          <p className="advanced-sub" style={{ marginTop: '2px' }}>
+                            Let your corpus keep compounding after monthly SIP stops.
+                          </p>
+                        </div>
                         <div className="unit-field-sm">
                           <input
                             type="number"
-                            id="growth-stepupdur-num"
-                            value={inputs.stepUpDurationYears}
-                            min={1}
-                            max={maxStepUpDuration}
+                            id="growth-postsip-num"
+                            value={inputs.postSipYears}
+                            min={0}
+                            max={30}
                             step={1}
-                            onChange={(e) => handleInputChange('stepUpDurationYears', e.target.value)}
-                            className={`number-input-sm ${!isStepUpDurationValid ? 'input-error' : ''}`}
-                            aria-describedby="growth-stepup-help"
+                            onChange={(e) => handleInputChange('postSipYears', e.target.value)}
+                            className={`number-input-sm ${!isPostSipValid ? 'input-error' : ''}`}
+                            aria-describedby="growth-postsip-hint"
                           />
                           <span className="unit-suffix">Yrs</span>
                         </div>
                       </div>
                       <input
                         type="range"
-                        id="growth-stepupdur-slider"
-                        value={sliderStepUpDurationValue}
-                        min={1}
-                        max={maxStepUpDuration}
+                        id="growth-postsip-slider"
+                        value={sliderPostSipValue}
+                        min={0}
+                        max={30}
                         step={1}
-                        onChange={(e) => handleInputChange('stepUpDurationYears', e.target.value)}
+                        onChange={(e) => handleInputChange('postSipYears', e.target.value)}
                         className="range-slider"
-                        aria-label="Step-Up Cap Duration Slider"
+                        aria-label="Post-SIP Holding Period Slider"
                       />
                       <div className="slider-bounds">
-                        <span>1 Year</span>
-                        <span>{maxStepUpDuration} Yrs</span>
+                        <span>0 Yrs (Withdraw at SIP end)</span>
+                        <span>30 Years</span>
                       </div>
+                      <span id="growth-postsip-hint" className="field-helper-text">
+                        {postSipNum > 0
+                          ? `No new monthly SIP during these ${postSipNum} years; existing corpus compounds at ${returnNum}% p.a.`
+                          : 'Corpus evaluated immediately when monthly contributions finish.'}
+                      </span>
                     </div>
                   </div>
 
-                  <span id="growth-stepup-help" className="field-helper-text">
-                    {stepUpNum > 0
-                      ? `First increase applies in Year 2 (Month 13). Annual increases stop after Year ${stepUpDurationNum}; installments remain at that capped amount for the remaining ${Math.max(0, sipYearsNum - stepUpDurationNum)} SIP years.`
-                      : 'Fixed contributions throughout the SIP duration with no annual increases.'}
-                  </span>
-                  {!isStepUpDurationValid && (
-                    <span className="inline-error" role="alert">
-                      Step-up cap duration cannot exceed SIP duration ({sipYearsNum} yrs).
-                    </span>
-                  )}
-
-                  {/* 5. One-Time Additions Section */}
-                  <div className="lumpsum-manager-card">
+                  {/* Segment 3: One-Time Capital Top-Ups */}
+                  <div className="feature-segment-card">
                     <div className="lumpsum-manager-header">
                       <div>
-                        <h4 className="lumpsum-manager-title">One-Time Capital Top-Ups</h4>
+                        <h4 className="lumpsum-manager-title">3. One-Time Capital Top-Ups</h4>
                         <p className="lumpsum-manager-sub">
-                          Incorporate annual incentives, matured deposits, or occasional surpluses at the start of specific projection years (Years 1 to {totalProjectionYears}).
+                          Add lump-sum bonuses or surpluses at the start of specific years (Years 1 to {totalProjectionYears}).
                         </p>
                       </div>
                       <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
@@ -700,7 +750,7 @@ export default function SipGrowthCalculatorIsland(): React.JSX.Element {
                       <div className="empty-lumpsums-box">
                         <span className="empty-icon" aria-hidden="true">💡</span>
                         <p className="empty-text">
-                          No one-time capital additions scheduled. Click <strong>+ Add One-Time Investment</strong> to schedule occasional milestone top-ups alongside your recurring SIP.
+                          No one-time capital additions scheduled. Click <strong>+ Add One-Time Investment</strong> to add lump sums.
                         </p>
                       </div>
                     ) : (
@@ -793,49 +843,6 @@ export default function SipGrowthCalculatorIsland(): React.JSX.Element {
                       </div>
                     )}
                   </div>
-
-                  {/* 6. Post-SIP Holding Period */}
-                  <div className="input-group">
-                    <div className="input-header-row">
-                      <label htmlFor="growth-postsip-num" className="field-label-sm">
-                        Post-SIP Holding Period
-                      </label>
-                      <div className="unit-field-sm">
-                        <input
-                          type="number"
-                          id="growth-postsip-num"
-                          value={inputs.postSipYears}
-                          min={0}
-                          max={30}
-                          step={1}
-                          onChange={(e) => handleInputChange('postSipYears', e.target.value)}
-                          className={`number-input-sm ${!isPostSipValid ? 'input-error' : ''}`}
-                          aria-describedby="growth-postsip-hint"
-                        />
-                        <span className="unit-suffix">Yrs</span>
-                      </div>
-                    </div>
-                    <input
-                      type="range"
-                      id="growth-postsip-slider"
-                      value={sliderPostSipValue}
-                      min={0}
-                      max={30}
-                      step={1}
-                      onChange={(e) => handleInputChange('postSipYears', e.target.value)}
-                      className="range-slider"
-                      aria-label="Post-SIP Holding Period Slider"
-                    />
-                    <div className="slider-bounds">
-                      <span>0 Yrs (Withdraw at SIP end)</span>
-                      <span>30 Years</span>
-                    </div>
-                    <span id="growth-postsip-hint" className="field-helper-text">
-                      {postSipNum > 0
-                        ? `During these ${postSipNum} years, no new monthly SIP contributions are added; the existing accumulated corpus continues monthly compounding under the assumed ${returnNum}% return.`
-                        : 'Corpus evaluated immediately when monthly contributions finish.'}
-                    </span>
-                  </div>
                 </div>
               )}
             </div>
@@ -905,11 +912,11 @@ export default function SipGrowthCalculatorIsland(): React.JSX.Element {
                   </div>
                 </div>
 
-                {/* Wealth Multiplier Banner */}
+                {/* Value vs Total Multiplier Banner */}
                 <div className="multiplier-banner">
                   <div className="multiplier-left">
-                    <span className="multiplier-badge">Wealth Multiplier</span>
-                    <span className="multiplier-sub">Final portfolio value vs total principal invested</span>
+                    <span className="multiplier-badge">Your Money Grows</span>
+                    <span className="multiplier-sub">Final value vs total invested</span>
                   </div>
                   <div className="multiplier-value" id="growth-multiplier">
                     {(result.finalCorpus / Math.max(1, result.totalInvested)).toFixed(2)}x
@@ -947,58 +954,22 @@ export default function SipGrowthCalculatorIsland(): React.JSX.Element {
                   <div className="scenario-comparison-card">
                     <div className="comparison-header">
                       <span className="comparison-tag">Step-Up Advantage</span>
-                      <h4 className="comparison-title">Why Step-Up Beats a Fixed SIP</h4>
+                      <h4 className="comparison-title">Without Step-Up vs With Step-Up</h4>
                     </div>
-                    <p className="comparison-desc">
-                      Comparing against a fixed monthly SIP of {formatINR(monthlyNum)} (no annual increase):
-                    </p>
                     <div className="comparison-metrics">
                       <div className="comp-item">
-                        <span className="comp-label">Fixed SIP Corpus</span>
+                        <span className="comp-label">Without Step-Up</span>
                         <span className="comp-val">{formatINR(baselineResult.finalCorpus)}</span>
-                        <span className="comp-sub">without step-up</span>
+                        <span className="comp-sub">Fixed {formatINR(monthlyNum)}/mo</span>
                       </div>
                       <div className="comp-item highlight">
-                        <span className="comp-label">Step-Up Advantage</span>
-                        <span className="comp-val">+{formatINR(result.finalCorpus - baselineResult.finalCorpus)}</span>
-                        <span className="comp-sub">extra wealth created</span>
+                        <span className="comp-label">With Step-Up</span>
+                        <span className="comp-val">{formatINR(result.finalCorpus)}</span>
+                        <span className="comp-sub">+{formatINR(result.finalCorpus - baselineResult.finalCorpus)} extra</span>
                       </div>
-                    </div>
-                    <div className="comparison-breakdown-box">
-                      <p className="comparison-point">
-                        • <strong>Extra contributions:</strong> Stepping up by {stepUpNum}% each year (until Year {stepUpDurationNum}) adds a total of <strong>{formatINR(result.totalInvested - baselineResult.totalInvested)}</strong> in investments.
-                      </p>
-                      <p className="comparison-point">
-                        • <strong>Extra compounding bonus:</strong> Those timely additions compound into <strong>+{formatINR((result.finalCorpus - baselineResult.finalCorpus) - (result.totalInvested - baselineResult.totalInvested))}</strong> in additional investment returns!
-                      </p>
                     </div>
                   </div>
                 )}
-
-                {/* Scenario Dynamics Summary */}
-                <div className="dynamics-summary-card">
-                  <span className="dynamics-title">How Your Scenario Multiplies</span>
-                  <ul className="dynamics-list">
-                    {monthlyNum > 0 && (
-                      <li>
-                        <strong>Recurring Monthly SIP:</strong> Disciplined contributions across {result.sipDurationYears} years.
-                        {stepUpNum > 0
-                          ? ` Stepping up by ${stepUpNum}% annually through Year ${result.stepUpDurationYears}, then capped for the remaining ${Math.max(0, sipYearsNum - stepUpDurationNum)} SIP years.`
-                          : ' Fixed monthly installment without annual increases.'}
-                      </li>
-                    )}
-                    {result.totalLumpSumsInvested > 0 && (
-                      <li>
-                        <strong>One-Time Capital:</strong> A total of {formatINR(result.totalLumpSumsInvested)} injected across {parsedLumpSums.length} scheduled addition(s), compounding from the start of their respective projection years.
-                      </li>
-                    )}
-                    {result.postSipYears > 0 && (
-                      <li>
-                        <strong>Holding Period Momentum:</strong> No new installments added during the final {result.postSipYears} post-SIP years, allowing the accumulated portfolio to compound purely on its own base.
-                      </li>
-                    )}
-                  </ul>
-                </div>
               </>
             ) : (
               <div className="unavailable-card">
@@ -1036,7 +1007,6 @@ export default function SipGrowthCalculatorIsland(): React.JSX.Element {
                 <tr>
                   <th scope="col">Year</th>
                   <th scope="col">Phase</th>
-                  <th scope="col">Opening Balance</th>
                   <th scope="col">Monthly SIP</th>
                   <th scope="col">SIP Added</th>
                   <th scope="col">Lump Sum Added</th>
@@ -1054,7 +1024,6 @@ export default function SipGrowthCalculatorIsland(): React.JSX.Element {
                         {row.isSipActive ? 'SIP Active' : 'Holding'}
                       </span>
                     </td>
-                    <td className="cell-num">{formatINR(row.openingBalance)}</td>
                     <td className="cell-num monthly-sip-num">{row.isSipActive && row.sipContributions > 0 ? formatINR(row.sipContributions / 12) : '—'}</td>
                     <td className="cell-num sip-num">{row.sipContributions > 0 ? `+${formatINR(row.sipContributions)}` : '—'}</td>
                     <td className="cell-num lump-num">{row.lumpSumContributions > 0 ? `+${formatINR(row.lumpSumContributions)}` : '—'}</td>
@@ -1485,14 +1454,20 @@ export default function SipGrowthCalculatorIsland(): React.JSX.Element {
 
         .advanced-options-panel {
           margin-top: 16px;
+          display: flex;
+          flex-direction: column;
+          gap: 14px;
+        }
+
+        .feature-segment-card {
           padding: 16px;
           background-color: var(--awc-paper);
           border: 1px solid var(--awc-line);
-          border-radius: 16px;
+          border-radius: 14px;
         }
 
-        .advanced-intro {
-          margin-bottom: 16px;
+        .segment-header {
+          margin-bottom: 14px;
         }
 
         .advanced-title {
