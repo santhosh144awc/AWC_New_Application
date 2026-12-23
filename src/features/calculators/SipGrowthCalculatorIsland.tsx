@@ -1037,6 +1037,7 @@ export default function SipGrowthCalculatorIsland(): React.JSX.Element {
                   <th scope="col">Year</th>
                   <th scope="col">Phase</th>
                   <th scope="col">Opening Balance</th>
+                  <th scope="col">Monthly SIP</th>
                   <th scope="col">SIP Added</th>
                   <th scope="col">Lump Sum Added</th>
                   <th scope="col">Annual Growth</th>
@@ -1054,11 +1055,12 @@ export default function SipGrowthCalculatorIsland(): React.JSX.Element {
                       </span>
                     </td>
                     <td className="cell-num">{formatINR(row.openingBalance)}</td>
+                    <td className="cell-num monthly-sip-num">{row.isSipActive && row.sipContributions > 0 ? formatINR(row.sipContributions / 12) : '—'}</td>
                     <td className="cell-num sip-num">{row.sipContributions > 0 ? `+${formatINR(row.sipContributions)}` : '—'}</td>
                     <td className="cell-num lump-num">{row.lumpSumContributions > 0 ? `+${formatINR(row.lumpSumContributions)}` : '—'}</td>
                     <td className="cell-num growth-num">+{formatINR(row.growthAmount)}</td>
                     <td className="cell-num closing-num font-bold">{formatINR(row.closingBalance)}</td>
-                    <td className="cell-num">{formatINR(row.cumulativeContributions)}</td>
+                    <td className="cell-num cum-num">{formatINR(row.cumulativeContributions)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -2147,21 +2149,34 @@ export default function SipGrowthCalculatorIsland(): React.JSX.Element {
           font-variant-numeric: tabular-nums;
         }
 
-        .sip-num {
-          color: var(--color-text-brand);
+        .growth-schedule-table td.monthly-sip-num {
+          color: #0B6B63;
+          font-weight: 700;
         }
 
-        .lump-num {
-          color: #B45309;
+        .growth-schedule-table td.sip-num {
+          color: #0F5338;
+          font-weight: 600;
         }
 
-        .growth-num {
-          color: #15803D;
-        }
-
-        .closing-num {
-          color: var(--awc-navy);
+        .growth-schedule-table td.lump-num {
+          color: #1D4ED8;
           font-weight: 800;
+        }
+
+        .growth-schedule-table td.growth-num {
+          color: #047857;
+          font-weight: 700;
+        }
+
+        .growth-schedule-table td.closing-num {
+          color: #B45309;
+          font-weight: 800;
+        }
+
+        .growth-schedule-table td.cum-num {
+          color: #475569;
+          font-weight: 600;
         }
 
         .phase-tag {
