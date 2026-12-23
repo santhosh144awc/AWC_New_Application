@@ -40,7 +40,7 @@ function formatDurationYearsMonths(yearsFloat: number): string {
 }
 
 export default function SwpCalculatorIsland(): React.JSX.Element {
-  const [form, setForm] = useState<FormState>(EMPTY_STATE);
+  const [form, setForm] = useState<FormState>(SAMPLE_STATE);
   const [lumpSums, setLumpSums] = useState<SWPLumpSumWithdrawal[]>([]);
   const [showTable, setShowTable] = useState<boolean>(false);
   const baseId = useId();

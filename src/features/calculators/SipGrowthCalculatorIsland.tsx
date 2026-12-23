@@ -4,7 +4,7 @@ import {
   type SipGrowthResult,
   type SipGrowthLumpSumEntry,
 } from '../../domain/finance/sipGrowth';
-import { formatINR, formatIndianCompact, formatPercentage } from '../../lib/formatters';
+import { formatINR, formatIndianCompact, formatIndianWords, formatPercentage } from '../../lib/formatters';
 
 interface LumpSumUIItem {
   id: string;
@@ -45,9 +45,9 @@ const SAMPLE_LUMP_SUMS: LumpSumUIItem[] = [
 ];
 
 export default function SipGrowthCalculatorIsland(): React.JSX.Element {
-  const [inputs, setInputs] = useState<FormInputs>(EMPTY_INPUTS);
-  const [lumpSums, setLumpSums] = useState<LumpSumUIItem[]>([]);
-  const [showAdvanced, setShowAdvanced] = useState<boolean>(false);
+  const [inputs, setInputs] = useState<FormInputs>(SAMPLE_INPUTS);
+  const [lumpSums, setLumpSums] = useState<LumpSumUIItem[]>(SAMPLE_LUMP_SUMS);
+  const [showAdvanced, setShowAdvanced] = useState<boolean>(true);
   const [showSchedule, setShowSchedule] = useState<boolean>(false);
 
   const isBlank =
@@ -90,8 +90,8 @@ export default function SipGrowthCalculatorIsland(): React.JSX.Element {
   const isReturnValid =
     returnTrimmed !== '' &&
     Number.isFinite(returnNum) &&
-    returnNum >= 0 &&
-    returnNum <= 50;
+    returnNum >= 1 &&
+    returnNum <= 20;
 
   const isStepUpValid =
     stepUpTrimmed === '' ||
@@ -287,8 +287,8 @@ export default function SipGrowthCalculatorIsland(): React.JSX.Element {
       ? Math.min(40, Math.max(1, sipYearsNum))
       : 1;
   const sliderReturnValue = Number.isFinite(returnNum)
-    ? Math.min(50, Math.max(0, returnNum))
-    : 0;
+    ? Math.min(20, Math.max(1, returnNum))
+    : 1;
   const sliderStepUpValue = Number.isFinite(stepUpNum)
     ? Math.min(50, Math.max(0, stepUpNum))
     : 0;
@@ -424,6 +424,11 @@ export default function SipGrowthCalculatorIsland(): React.JSX.Element {
                   />
                 </div>
               </div>
+              {monthlyTrimmed !== '' && Number.isFinite(monthlyNum) && monthlyNum > 0 && (
+                <div className="amount-in-words" id="growth-monthly-words">
+                  {formatIndianWords(monthlyNum)}
+                </div>
+              )}
               <input
                 type="range"
                 id="growth-monthly-slider"
@@ -502,8 +507,8 @@ export default function SipGrowthCalculatorIsland(): React.JSX.Element {
                     id="growth-return-num"
                     value={inputs.annualReturnPercent}
                     placeholder="0"
-                    min={0}
-                    max={50}
+                    min={1}
+                    max={20}
                     step={0.5}
                     onChange={(e) => handleInputChange('annualReturnPercent', e.target.value)}
                     className={`number-input ${returnTrimmed !== '' && !isReturnValid ? 'input-error' : ''}`}
@@ -516,20 +521,20 @@ export default function SipGrowthCalculatorIsland(): React.JSX.Element {
                 type="range"
                 id="growth-return-slider"
                 value={sliderReturnValue}
-                min={0}
-                max={50}
+                min={1}
+                max={20}
                 step={0.5}
                 onChange={(e) => handleInputChange('annualReturnPercent', e.target.value)}
                 className="range-slider"
                 aria-label="Assumed Annual Return Rate Slider"
               />
               <div className="slider-bounds">
-                <span>0%</span>
-                <span>50%</span>
+                <span>1%</span>
+                <span>20%</span>
               </div>
               {returnTrimmed !== '' && !isReturnValid && (
                 <span className="inline-error" role="alert">
-                  Enter an assumed return between 0% and 50%.
+                  Enter an assumed return between 1% and 20%.
                 </span>
               )}
             </div>
@@ -1384,6 +1389,15 @@ export default function SipGrowthCalculatorIsland(): React.JSX.Element {
         .input-error {
           border-color: #E05252 !important;
           color: #E05252 !important;
+        }
+
+        .amount-in-words {
+          font-size: 11.5px;
+          font-weight: 700;
+          color: var(--color-text-brand);
+          text-align: right;
+          margin: -2px 2px 6px;
+          line-height: 1.35;
         }
 
         .range-slider {
